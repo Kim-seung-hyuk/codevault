@@ -123,6 +123,16 @@ npm run dev
 ```
 
 브라우저에서 http://localhost:8000 을 연다. 기본값은 `STORAGE_MODE=local`, `PROCESSOR_MODE=inline`, SQLite(`data/codevault.db`)다.
+
+첫 화면에서 역할에 맞는 입구를 고른다.
+
+| 화면 | 주소 | 로컬 데모 계정 |
+|---|---|---|
+| 고객사 콘솔 — 협력사 등록·접근 코드 발급, 업로드, 유출본 검사, 공급 중단 | `/studio` | `customer` / `local-demo` |
+| 협력사 포털 — 자기 빌드만 다운로드·플레이 | `/partner` | 고객사 콘솔에서 발급한 접근 코드 |
+| 운영자 콘솔 — 고객사 계정, 전체 작업·실패·용량 | `/ops` | `admin` / `local-demo` |
+
+서버 계정은 환경변수(`OPS_USER`, `OPS_PASSWORD`, `DEFAULT_ORG_LOGIN`, `DEFAULT_ORG_PASSWORD`)로 정하며 저장소에는 적지 않는다.
 `data/bucket/` 폴더가 S3 버킷 역할을 하고, presigned URL 은 HMAC 서명 URL(`/local-s3/...`)로 흉내 낸다.
 업로드가 끝나면 EC2 가 같은 Lambda 코드를 `node lambda/local-invoke.js` 로 실행하고, 콜백도 실제와 같은 HMAC 경로로 들어온다.
 

@@ -1,6 +1,8 @@
 """데모 2~5장면(+7장면 한계) 엔드투엔드 재현. 서버가 떠 있어야 한다.
     python tests/e2e_demo.py [http://127.0.0.1:8000]
-로그인: 고객사 계정은 환경변수 E2E_STUDIO_LOGIN / E2E_STUDIO_PASSWORD (기본값은 로컬 데모 계정 pixelworks / pixelworks-demo).
+로그인: 고객사 E2E_STUDIO_LOGIN / E2E_STUDIO_PASSWORD, 운영자 E2E_OPS_USER / E2E_OPS_PASSWORD
+(기본값은 로컬 데모 계정 customer / local-demo, admin / local-demo. 서버 계정은 infra/config.env 에서 넘긴다).
+협력사 B 접근 코드: E2E_PARTNER_B_CODE 를 주면 그 코드로 입장하고(데모용 고정 코드 유지), 없으면 고객사가 코드를 재발급한다.
 협력사 B 는 고객사가 발급한 접근 코드로 협력사 포털에 들어와 자기 빌드를 내려받는다(4장면).
 2 업로드 → A/B/C 빌드 생성  3 세 빌드 플레이 파일 확인  4 B 빌드를 terser 로 압축한 유출본  5 유출본 검사 → B 경로
 7 강한 난독화본 → 여전히 B (L5), 층을 아는 공격자(scrub) → 표식 없음(오지목 없음)
@@ -32,8 +34,8 @@ def check(cond, msg):
 
 
 print("[0] 고객사 로그인")
-r = c.post("/login/studio", data={"login": os.environ.get("E2E_STUDIO_LOGIN", "pixelworks"),
-                                  "password": os.environ.get("E2E_STUDIO_PASSWORD", "pixelworks-demo")})
+r = c.post("/login/studio", data={"login": os.environ.get("E2E_STUDIO_LOGIN", "customer"),
+                                  "password": os.environ.get("E2E_STUDIO_PASSWORD", "local-demo")})
 check(r.url.path == "/studio", f"고객사 콘솔 진입 ({r.url.path})")
 if r.url.path != "/studio":
     sys.exit(1)
@@ -47,8 +49,12 @@ for name, role, nda in wanted:
     if name not in existing:
         existing[name] = c.post("/api/customers", json={"name": name, "role": role, "nda_ref": nda}).json()
         codes[name] = existing[name]["access_code"]
-    else:  # 이미 있으면 코드를 다시 발급받는다 (원래 코드는 서버에 해시로만 남아 다시 볼 수 없음)
+    elif name == "현지화 업체 B" and os.environ.get("E2E_PARTNER_B_CODE"):
+        codes[name] = os.environ["E2E_PARTNER_B_CODE"]  # 데모용 고정 코드를 그대로 쓴다 (재발급하지 않음)
+    elif name == "현지화 업체 B":  # 코드는 서버에 해시로만 남아 다시 볼 수 없으니 재발급
         codes[name] = c.post(f"/api/customers/{existing[name]['id']}/code").json()["access_code"]
+    else:
+        codes[name] = "(재발급 안 함)"
     ids[name] = existing[name]["id"]
 check(len(ids) == 3 and all(codes.values()), f"협력사 3곳 {ids}")
 r = partner.post("/login/partner", data={"code": codes["현지화 업체 B"]})
@@ -117,7 +123,7 @@ for game in ["comet-shower", "lantern-range", "moss-hop"]:
 
 print("\n[8] 다른 고객사 격리 — 운영자가 만든 다른 고객사 계정으로 B 빌드를 검사하면 지목하지 않아야 함")
 ops = httpx.Client(base_url=BASE, timeout=60, follow_redirects=True)
-r = ops.post("/login/ops", data={"user": os.environ.get("E2E_OPS_USER", "ops"), "password": os.environ.get("E2E_OPS_PASSWORD", "ops-demo")})
+r = ops.post("/login/ops", data={"user": os.environ.get("E2E_OPS_USER", "admin"), "password": os.environ.get("E2E_OPS_PASSWORD", "local-demo")})
 if r.url.path == "/ops":
     ops.post("/ops/orgs", data={"name": "E2E 다른 고객사", "login": "e2e-other", "password": "e2e-other-pass"})  # 이미 있으면 무시됨
     other = httpx.Client(base_url=BASE, timeout=60, follow_redirects=True)

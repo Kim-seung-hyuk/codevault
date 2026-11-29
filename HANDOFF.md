@@ -58,12 +58,17 @@
 
 | 화면 | 주소 | 로그인 | 하는 일 |
 |---|---|---|---|
-| 고객사 콘솔 | `/studio` | 로그인 ID + 비밀번호 (기본 `pixelworks`) | 협력사 등록·접근 코드 발급, 업로드, 작업, 나란히 플레이, 유출본 검사, 공급 중단. 자기 고객사 데이터만 |
-| 협력사 포털 | `/partner` | 고객사가 발급한 접근 코드 `XXXXX-XXXXX` | 자기 빌드만 목록·다운로드·플레이 |
-| 운영자 콘솔 | `/ops` | 운영자 ID + 비밀번호 (`ops`) | 고객사 계정 생성, 전체 작업·실패 재처리, 지문 번호 사용량, 시스템 상태. 협력사 이름·빌드 파일은 못 봄 |
+| 고객사 콘솔 | `/studio` | 로그인 ID + 비밀번호 | 협력사 등록·접근 코드 발급, 업로드, 작업, 나란히 플레이, 유출본 검사, 공급 중단. 자기 고객사 데이터만 |
+| 협력사 포털 | `/partner` | 고객사가 발급한 접근 코드 | 자기 빌드만 목록·다운로드·플레이 |
+| 운영자 콘솔 | `/ops` | 운영자 ID + 비밀번호 | 고객사 계정 생성, 전체 작업·실패 재처리, 지문 번호 사용량, 시스템 상태. 협력사 이름·빌드 파일은 못 봄 |
 
 - 서버 계정 비밀번호·세션 비밀값: 이 PC 의 `infra/config.env` (git 제외) 와 서버 `/etc/codevault.env` 에 같은 값
-  (`OPS_USER`, `OPS_PASSWORD`, `DEFAULT_ORG_LOGIN`, `DEFAULT_ORG_PASSWORD`, `SESSION_SECRET`). 로컬 데모 기본값은 `ops/ops-demo`, `pixelworks/pixelworks-demo`
+  (`OPS_USER`, `OPS_PASSWORD`, `DEFAULT_ORG_LOGIN`, `DEFAULT_ORG_PASSWORD`, `SESSION_SECRET`). 로컬 데모 기본값은 `admin` / `customer`, 비밀번호 `local-demo` (서버와 다름).
+- 2026-11-29 사용자 요청으로 서버 데모 계정을 짧은 값으로 단순화하고, 협력사 3곳에 외우기 쉬운 고정 접근 코드를 넣었다.
+  값은 이 PC 의 `infra/config.env` 에만 있다 (`OPS_*`, `DEFAULT_ORG_*`, `DEMO_PARTNER_CODES`). 공개 저장소에는 적지 않는다(자동 안전 검사가 막음)
+- 고객사 콘솔에서 협력사 코드를 재발급하면 고정 코드가 무작위 코드로 바뀐다. 서버에서 E2E 를 돌릴 때는
+  `E2E_PARTNER_B_CODE` 에 B 의 고정 코드를 넘겨 재발급을 피한다
+- 공개 IP 에 짧은 비밀번호라 발표 뒤에는 서버를 끈다
 - 접근 코드는 발급 화면에서 한 번만 보인다(서버에는 HMAC 만). 재발급하면 옛 코드와 그 코드로 열린 세션이 바로 끊긴다
 - `SESSION_SECRET` 을 바꾸면 모든 세션과 모든 협력사 접근 코드가 무효 → 코드 재발급 필요
 - 검사: `python tests/test_roles.py` (역할·고객사 격리·세션 무효화·CSRF·로그인 제한), `npm test` 에 포함

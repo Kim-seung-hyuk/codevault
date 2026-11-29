@@ -48,9 +48,9 @@ SESSION_SECRET = _env("SESSION_SECRET", "local-demo-session-secret" if LOCAL_DEM
 SESSION_HOURS = int(_env("SESSION_HOURS", "12"))
 COOKIE_SECURE = _env("COOKIE_SECURE", "0") == "1"          # HTTPS 로 서비스할 때만 1
 # 운영자 계정. 로컬 데모에서만 기본값을 쓰고, 서버(S3 모드)에서는 /etc/codevault.env 에 꼭 넣는다.
-OPS_USER = _env("OPS_USER", "ops" if LOCAL_DEMO else "")
-OPS_PASSWORD = _env("OPS_PASSWORD", "ops-demo" if LOCAL_DEMO else "")
+OPS_USER = _env("OPS_USER", "admin" if LOCAL_DEMO else "")
+OPS_PASSWORD = _env("OPS_PASSWORD", "local-demo" if LOCAL_DEMO else "")
 # 처음 실행할 때 만드는 기본 고객사 계정 (기존 데이터는 이 고객사로 이전)
 DEFAULT_ORG_NAME = _env("DEFAULT_ORG_NAME", ORG_NAME)
-DEFAULT_ORG_LOGIN = _env("DEFAULT_ORG_LOGIN", "pixelworks")
-DEFAULT_ORG_PASSWORD = _env("DEFAULT_ORG_PASSWORD", "pixelworks-demo" if LOCAL_DEMO else "")
+DEFAULT_ORG_LOGIN = _env("DEFAULT_ORG_LOGIN", "customer")
+DEFAULT_ORG_PASSWORD = _env("DEFAULT_ORG_PASSWORD", "local-demo" if LOCAL_DEMO else "")
