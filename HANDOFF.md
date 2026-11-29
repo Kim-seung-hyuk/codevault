@@ -20,20 +20,21 @@
 - `npm test` — 게임 요구사항, 스모크, 코드 매트릭스 63건, L8 공격자 측정, 화면(L7) 26건, 블라인드 재구현 재생 테스트. 오지목 0
 - `npm run dev` 로 서버를 띄운 뒤 `npm run e2e` — 데모 장면 2~5, 7 재현
 
-## 2. AWS 배포 현황 — 동작 중 (2026-11-26)
+## 2. AWS 배포 현황 — 동작 중 (2026-11-26, 역할 분리 배포 2026-11-29)
 
 구성: **S3 저장 + EC2 처리(`STORAGE_MODE=s3`, `PROCESSOR_MODE=inline`)**. Lambda 는 쓰지 않는다(아래 이유).
 브라우저 → S3 presigned 업로드 → EC2 가 `lambda/` 코드를 node 로 실행 → S3 `outputs/` → 화면 DONE.
-외부 `http://52.91.90.157/healthz` 200, 대시보드 표시 확인. SSH 터널로 돌린 `tests/e2e_demo.py` ALL PASS.
+외부 `http://54.227.27.85/healthz` 200. 2026-11-29 역할 분리판 배포 후 공개 주소로 돌린 `tests/e2e_demo.py` ALL PASS (작업당 약 1.7초).
+퍼블릭 IP 는 EC2 를 중지·시작할 때마다 바뀐다 (11-26 52.91.90.157 → 11-28 54.224.245.131 → 11-29 54.227.27.85).
 
 | 자원 | 값 |
 |---|---|
 | 리전 | us-east-1 |
-| EC2 | 이름 `codevault`, t3.small, Amazon Linux 2023, 퍼블릭 IP `52.91.90.157`(중지·시작하면 바뀜), 접속 `ec2-user` |
+| EC2 | 이름 `codevault`, t3.small, Amazon Linux 2023, 퍼블릭 IP `54.227.27.85`(중지·시작하면 바뀜), 접속 `ec2-user` |
 | SSH 키 | `C:\Users\kimse\.ssh\kmuproj-02-key-codevault.pem` (이 PC 에만 있음) |
 | 보안 그룹 | SSH 22(내 IP), HTTP 80(0.0.0.0/0) |
 | 인스턴스 역할 | `SafeInstanceProfile-kmu-proj-02` → `SafeRole-kmu-proj-02`. 버킷 읽기·쓰기·삭제·presign 확인 |
-| S3 | `kmu-proj-02-s3`, 퍼블릭 차단 유지, CORS `http://52.91.90.157` (PUT/GET). 수명 주기 규칙은 아직 없음 |
+| S3 | `kmu-proj-02-s3`, 퍼블릭 차단 유지, CORS `http://54.227.27.85` (PUT/GET). 수명 주기 규칙은 아직 없음 |
 | 서버 | `/opt/codevault`(main clone), `/etc/codevault.env`, systemd `codevault`, PostgreSQL 로컬 |
 
 계정 제약 (확인된 사실)
@@ -42,19 +43,36 @@
 - 인스턴스 역할로는 IAM 조회(ListRoles/GetRole/GetPolicy) 불가
 
 자주 쓰는 명령 (Git Bash)
-- 접속: `ssh -i ~/.ssh/kmuproj-02-key-codevault.pem ec2-user@52.91.90.157`
+- 접속: `ssh -i ~/.ssh/kmuproj-02-key-codevault.pem ec2-user@54.227.27.85`
 - 코드 반영: 서버에서 `sudo bash /opt/codevault/infra/deploy.sh`
 - 로그: `sudo journalctl -u codevault -n 50`
-- 원격 E2E: `ssh -i ... -N -L 18080:127.0.0.1:80 ec2-user@52.91.90.157` 를 띄우고 `python tests/e2e_demo.py http://127.0.0.1:18080`
+- 원격 E2E: `infra/config.env` 의 계정 값을 `E2E_STUDIO_LOGIN/E2E_STUDIO_PASSWORD/E2E_OPS_USER/E2E_OPS_PASSWORD` 로 넘기고
+  `python tests/e2e_demo.py http://54.227.27.85`
   (서버 DB 에 시험용 협력사·작업이 남는다)
 
 로컬에만 있는 것 (git 에 없음): `infra/config.env` (BUCKET=kmu-proj-02-s3, 비밀값)
 
+## 2-1. 화면 세 개 (2026-11-29 역할 분리)
+
+| 화면 | 주소 | 로그인 | 하는 일 |
+|---|---|---|---|
+| 고객사 콘솔 | `/studio` | 로그인 ID + 비밀번호 (기본 `pixelworks`) | 협력사 등록·접근 코드 발급, 업로드, 작업, 나란히 플레이, 유출본 검사, 공급 중단. 자기 고객사 데이터만 |
+| 협력사 포털 | `/partner` | 고객사가 발급한 접근 코드 `XXXXX-XXXXX` | 자기 빌드만 목록·다운로드·플레이 |
+| 운영자 콘솔 | `/ops` | 운영자 ID + 비밀번호 (`ops`) | 고객사 계정 생성, 전체 작업·실패 재처리, 지문 번호 사용량, 시스템 상태. 협력사 이름·빌드 파일은 못 봄 |
+
+- 서버 계정 비밀번호·세션 비밀값: 이 PC 의 `infra/config.env` (git 제외) 와 서버 `/etc/codevault.env` 에 같은 값
+  (`OPS_USER`, `OPS_PASSWORD`, `DEFAULT_ORG_LOGIN`, `DEFAULT_ORG_PASSWORD`, `SESSION_SECRET`). 로컬 데모 기본값은 `ops/ops-demo`, `pixelworks/pixelworks-demo`
+- 접근 코드는 발급 화면에서 한 번만 보인다(서버에는 HMAC 만). 재발급하면 옛 코드와 그 코드로 열린 세션이 바로 끊긴다
+- `SESSION_SECRET` 을 바꾸면 모든 세션과 모든 협력사 접근 코드가 무효 → 코드 재발급 필요
+- 검사: `python tests/test_roles.py` (역할·고객사 격리·세션 무효화·CSRF·로그인 제한), `npm test` 에 포함
+- 배포 전 백업: 서버 `/tmp/codevault-before-roles-202611290225.sql.gz`, `/etc/codevault.env.bak-before-roles`
+
 ## 3. 남은 단계
 
+0. **S3 CORS 의 허용 주소를 `http://54.227.27.85` 로 바꾸기** (2026-11-29 확인: 새 IP 사전 요청 403, 옛 IP 200 → 브라우저 업로드가 실패함)
 1. (선택) S3 수명 주기 규칙 4개 — CONSOLE_GUIDE 2단계
 2. 발표 전 IP 고정이 필요하면 탄력적 IP (IP 가 바뀌면 S3 CORS 도 바꿔야 함)
-3. 발표 전 DB 정리가 필요하면 요청받아 진행 (E2E 시험 데이터가 있음)
+3. 발표 전 DB 정리가 필요하면 요청받아 진행 (E2E 시험 데이터, `E2E 다른 고객사`(e2e-other) 계정이 있음)
 4. 발표 후 EC2 중지·정리. 콘솔에서 만들다 만 Lambda `codevault-watermark` 와 그 역할이 있으면 삭제
 
 ## 4. 주의
