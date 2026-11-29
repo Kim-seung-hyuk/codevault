@@ -24,17 +24,19 @@
 
 구성: **S3 저장 + EC2 처리(`STORAGE_MODE=s3`, `PROCESSOR_MODE=inline`)**. Lambda 는 쓰지 않는다(아래 이유).
 브라우저 → S3 presigned 업로드 → EC2 가 `lambda/` 코드를 node 로 실행 → S3 `outputs/` → 화면 DONE.
-외부 `http://54.227.27.85/healthz` 200. 2026-11-29 역할 분리판 배포 후 공개 주소로 돌린 `tests/e2e_demo.py` ALL PASS (작업당 약 1.7초).
-퍼블릭 IP 는 EC2 를 중지·시작할 때마다 바뀐다 (11-26 52.91.90.157 → 11-28 54.224.245.131 → 11-29 54.227.27.85).
+외부 `http://3.93.201.46/healthz` 200. 2026-11-29 역할 분리판 배포 후 공개 주소로 돌린 `tests/e2e_demo.py` ALL PASS (작업당 약 1.7초).
+퍼블릭 IP 는 EC2 를 중지·시작할 때마다 바뀐다 (11-26 52.91.90.157 → 11-28 54.224.245.131 → 11-29 54.227.27.85 → 11-29 3.93.201.46).
+**수업 계정 관리자가 EC2 를 12시마다 자동으로 중지한다** (사용자 확인, 2026-11-29). 발표 시간이 12시를 걸치지 않게 하고, 켤 때마다 IP 와 S3 CORS 를 확인한다.
+2026-11-29 S3 CORS 를 `http://3.93.201.46` 로 바꾼 뒤 Origin 헤더를 붙인 업로드·처리(1.8초)·다운로드·플레이 확인.
 
 | 자원 | 값 |
 |---|---|
 | 리전 | us-east-1 |
-| EC2 | 이름 `codevault`, t3.small, Amazon Linux 2023, 퍼블릭 IP `54.227.27.85`(중지·시작하면 바뀜), 접속 `ec2-user` |
+| EC2 | 이름 `codevault`, t3.small, Amazon Linux 2023, 퍼블릭 IP `3.93.201.46`(중지·시작하면 바뀜), 접속 `ec2-user` |
 | SSH 키 | `C:\Users\kimse\.ssh\kmuproj-02-key-codevault.pem` (이 PC 에만 있음) |
 | 보안 그룹 | SSH 22(내 IP), HTTP 80(0.0.0.0/0) |
 | 인스턴스 역할 | `SafeInstanceProfile-kmu-proj-02` → `SafeRole-kmu-proj-02`. 버킷 읽기·쓰기·삭제·presign 확인 |
-| S3 | `kmu-proj-02-s3`, 퍼블릭 차단 유지, CORS `http://54.227.27.85` (PUT/GET). 수명 주기 규칙은 아직 없음 |
+| S3 | `kmu-proj-02-s3`, 퍼블릭 차단 유지, CORS `http://3.93.201.46` (PUT/GET). 수명 주기 규칙은 아직 없음 |
 | 서버 | `/opt/codevault`(main clone), `/etc/codevault.env`, systemd `codevault`, PostgreSQL 로컬 |
 
 계정 제약 (확인된 사실)
@@ -43,11 +45,11 @@
 - 인스턴스 역할로는 IAM 조회(ListRoles/GetRole/GetPolicy) 불가
 
 자주 쓰는 명령 (Git Bash)
-- 접속: `ssh -i ~/.ssh/kmuproj-02-key-codevault.pem ec2-user@54.227.27.85`
+- 접속: `ssh -i ~/.ssh/kmuproj-02-key-codevault.pem ec2-user@3.93.201.46`
 - 코드 반영: 서버에서 `sudo bash /opt/codevault/infra/deploy.sh`
 - 로그: `sudo journalctl -u codevault -n 50`
 - 원격 E2E: `infra/config.env` 의 계정 값을 `E2E_STUDIO_LOGIN/E2E_STUDIO_PASSWORD/E2E_OPS_USER/E2E_OPS_PASSWORD` 로 넘기고
-  `python tests/e2e_demo.py http://54.227.27.85`
+  `python tests/e2e_demo.py http://3.93.201.46`
   (서버 DB 에 시험용 협력사·작업이 남는다)
 
 로컬에만 있는 것 (git 에 없음): `infra/config.env` (BUCKET=kmu-proj-02-s3, 비밀값)
@@ -69,7 +71,7 @@
 
 ## 3. 남은 단계
 
-0. **S3 CORS 의 허용 주소를 `http://54.227.27.85` 로 바꾸기** (2026-11-29 확인: 새 IP 사전 요청 403, 옛 IP 200 → 브라우저 업로드가 실패함)
+0. EC2 를 다시 켤 때마다(12시 자동 중지) 새 퍼블릭 IP 로 S3 CORS 갱신 — 피하려면 탄력적 IP
 1. (선택) S3 수명 주기 규칙 4개 — CONSOLE_GUIDE 2단계
 2. 발표 전 IP 고정이 필요하면 탄력적 IP (IP 가 바뀌면 S3 CORS 도 바꿔야 함)
 3. 발표 전 DB 정리가 필요하면 요청받아 진행 (E2E 시험 데이터, `E2E 다른 고객사`(e2e-other) 계정이 있음)
