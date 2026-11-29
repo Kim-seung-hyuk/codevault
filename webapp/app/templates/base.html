@@ -6,15 +6,29 @@
 <title>{% block title %}CodeVault{% endblock %}</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body class="{% block body_class %}role-{{ me.role if me else 'guest' }}{% endblock %}">
 <header><div class="wrap">
-  <div class="brand">CodeVault<small>배포 경로 지문</small></div>
+  <div class="brand">CodeVault<small>{% if me and me.role == 'ops' %}운영자 콘솔{% elif me and me.role == 'studio' %}고객사 콘솔{% elif me and me.role == 'partner' %}협력사 포털{% else %}배포 경로 지문{% endif %}</small></div>
   <nav>
-    <a href="/">대시보드</a>
-    <a href="/jobs/new">새 배포 빌드</a>
-    <a href="/leak">유출본 검사</a>
+    {% if me and me.role == 'studio' %}
+      <a href="/studio">대시보드</a>
+      <a href="/studio/jobs/new">새 배포 빌드</a>
+      <a href="/studio/leak">유출본 검사</a>
+    {% elif me and me.role == 'partner' %}
+      <a href="/partner">내 빌드</a>
+    {% elif me and me.role == 'ops' %}
+      <a href="/ops">운영 현황</a>
+    {% endif %}
   </nav>
-  <span class="muted" style="margin-left:auto;font-size:13px">{{ cfg.ORG_NAME }} · {{ cfg.STORAGE_MODE }}/{{ cfg.PROCESSOR_MODE }}</span>
+  <span class="who">
+    {% if me %}
+      <span class="role-chip">{{ {'ops': '운영자', 'studio': '고객사', 'partner': '협력사'}[me.role] }}</span>
+      {{ me.name }}
+      <form method="post" action="/logout" style="display:inline"><button class="linklike">로그아웃</button></form>
+    {% else %}
+      <a href="/" class="muted">로그인</a>
+    {% endif %}
+  </span>
 </div></header>
 <main class="wrap">
 {% block content %}{% endblock %}

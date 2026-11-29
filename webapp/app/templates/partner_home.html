@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}내 빌드 · CodeVault{% endblock %}
+{% block content %}
+<h1>{{ c.name }} — 내 빌드</h1>
+<p class="sub">이 계정에 발급된 빌드만 보입니다. 각 빌드에는 귀사를 식별하는 보이지 않는 지문이 들어 있으니, 계약(NDA{% if c.nda_ref %} {{ c.nda_ref }}{% endif %}) 범위 밖으로 재배포하지 마세요.</p>
+<div class="card">
+  <table>
+    <tr><th>게임</th><th>발급 고객사</th><th>발급일</th><th>크기</th><th>상태</th><th></th></tr>
+    {% for b in builds %}
+    <tr>
+      <td>{{ b.game }}</td>
+      <td>{{ b.org }}</td>
+      <td class="muted">{{ b.issued_at[:16].replace('T', ' ') }} UTC</td>
+      <td class="muted">{{ "{:,}".format(b.size) if b.size else "—" }} B</td>
+      <td>{% if b.revoked %}<span class="bad">공급 중단</span>{% else %}<span class="ok">사용 가능</span>{% endif %}</td>
+      <td>{% if not b.revoked %}<a href="{{ b.download_url }}">zip 다운로드</a> · <a href="/partner/builds/{{ b.mark_id }}">플레이</a>{% else %}<span class="muted">발급 고객사에 문의</span>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">아직 발급된 빌드가 없습니다.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

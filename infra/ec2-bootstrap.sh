@@ -85,6 +85,12 @@ DB_PASSWORD=$DB_PASSWORD
 DATABASE_URL=postgresql+psycopg2://codevault:$DB_PASSWORD@127.0.0.1:5432/codevault
 CALLBACK_SECRET=${CALLBACK_SECRET:-$(rand)}
 WM_SECRET=${WM_SECRET:-$(rand)}
+# 웹 로그인 (운영자 / 기본 고객사) 과 세션 서명 키 — 값을 넘기지 않으면 새로 만든다
+SESSION_SECRET=${SESSION_SECRET:-$(rand)}
+OPS_USER=${OPS_USER:-ops}
+OPS_PASSWORD=${OPS_PASSWORD:-$(rand | head -c 16)}
+DEFAULT_ORG_LOGIN=${DEFAULT_ORG_LOGIN:-pixelworks}
+DEFAULT_ORG_PASSWORD=${DEFAULT_ORG_PASSWORD:-$(rand | head -c 16)}
 INTERNAL_BASE_URL=http://127.0.0.1:$PORT
 LOCAL_STORAGE_DIR=/var/lib/codevault/bucket
 SAMPLES_DIR=$APP_DIR/games/dist
@@ -105,3 +111,5 @@ echo
 echo "완료. 확인: curl -s http://127.0.0.1:$PORT/healthz"
 echo "Lambda 에 넣을 비밀값(infra/config.env 와 같게):"
 grep -E '^(CALLBACK_SECRET|WM_SECRET)=' "$ENV_FILE"
+echo "웹 로그인 계정 (운영자 /login/ops, 고객사 /login/studio):"
+grep -E '^(OPS_USER|OPS_PASSWORD|DEFAULT_ORG_LOGIN|DEFAULT_ORG_PASSWORD)=' "$ENV_FILE"

@@ -5,7 +5,7 @@
 <p class="sub">게임 패키지(zip: index.html · game.js · manifest.json)를 올리면 선택한 협력사마다 다른 지문이 들어간 빌드를 만듭니다.
   파일은 서버를 거치지 않고 presigned URL 로 저장소(S3 <span class="mono">uploads/</span>)에 바로 올라갑니다.</p>
 
-{% if not customers %}<div class="err">먼저 <a href="/">대시보드</a>에서 협력사를 등록하세요.</div>{% endif %}
+{% if not customers %}<div class="err">먼저 <a href="/studio">대시보드</a>에서 협력사를 등록하세요.</div>{% endif %}
 
 <div class="grid">
   <div class="card">
@@ -59,7 +59,7 @@ $("#go").onclick = async () => {
     log("업로드 완료");
     r = await fetch(`/api/jobs/${job.job_id}/uploaded`, { method: "POST" });
     log(job.processor === "lambda" ? "S3 이벤트 → Lambda 처리 대기" : "EC2 inline 워커로 처리 시작");
-    location.href = "/jobs/" + job.job_id;
+    location.href = "/studio/jobs/" + job.job_id;
   } catch (e) { log("오류: " + e.message); $("#go").disabled = false; }
 };
 </script>

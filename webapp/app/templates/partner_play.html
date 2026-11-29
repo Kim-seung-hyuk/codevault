@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ m.job.game_title or "빌드" }} · CodeVault{% endblock %}
+{% block content %}
+<h1>{{ m.job.game_title or m.job.filename }}</h1>
+<p class="sub">발급받은 빌드를 브라우저에서 바로 실행합니다. 화면을 클릭하면 키 입력이 게임으로 들어갑니다.</p>
+<div class="play-grid" style="grid-template-columns:minmax(300px,520px)">
+  <div class="card"><iframe src="/play/{{ m.mark_id }}/" title="게임"></iframe></div>
+</div>
+<p><a href="/partner">← 내 빌드</a></p>
+{% endblock %}

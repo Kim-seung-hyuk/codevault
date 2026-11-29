@@ -6,7 +6,7 @@
   서명(HMAC 태그)이 검증될 때만 협력사를 지목하고, 그렇지 않으면 아무도 지목하지 않습니다.</p>
 {% if err %}<div class="err">파일이 비어 있습니다.</div>{% endif %}
 <div class="card">
-  <form method="post" action="/leak" enctype="multipart/form-data">
+  <form method="post" action="/studio/leak" enctype="multipart/form-data">
     <label>유출 의심 파일</label>
     <input type="file" name="file" required>
     <p><button>검사</button></p>

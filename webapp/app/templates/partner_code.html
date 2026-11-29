@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}접근 코드 · CodeVault{% endblock %}
+{% block content %}
+<h1>{{ c.name }} 접근 코드 {{ "발급" if new else "재발급" }}</h1>
+<p class="sub">이 코드를 {{ c.name }} 담당자{% if c.contact %}({{ c.contact }}){% endif %}에게 전달하세요. 협력사는 이 코드로 협력사 포털에 들어와 자기 빌드만 내려받습니다.</p>
+<div class="card" style="max-width:560px">
+  <div class="code-big">{{ code }}</div>
+  <p class="warn" style="margin-bottom:0">이 화면을 벗어나면 코드를 다시 볼 수 없습니다. 서버에는 코드 대신 해시만 저장됩니다.
+    {% if not new %}이전 코드는 이제 쓸 수 없고, 이전 코드로 이미 로그인해 있던 세션도 바로 끊깁니다.{% endif %}</p>
+</div>
+<p><a class="btn" href="/studio">대시보드로</a></p>
+{% endblock %}

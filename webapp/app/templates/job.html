@@ -18,7 +18,7 @@
   <table id="builds">
     <tr><th>협력사</th><th>mark_id</th><th>SHA-256</th><th>상태</th><th></th></tr>
   </table>
-  <p id="playlink" style="display:none"><a class="btn" href="/jobs/{{ j.id }}/play">세 빌드 나란히 플레이</a></p>
+  <p id="playlink" style="display:none"><a class="btn" href="/studio/jobs/{{ j.id }}/play">세 빌드 나란히 플레이</a></p>
 </div>
 
 <script>
@@ -38,7 +38,7 @@ function render(d) {
     <td class="mono">${b.sha256 ? esc(b.sha256.slice(0, 16)) + "…" : "—"}</td>
     <td>${b.revoked ? '<span class="bad">공급 중단</span>' : b.ready ? '<span class="ok">준비됨</span>' : '<span class="muted">대기</span>'}</td>
     <td>${b.ready && !b.revoked ? `<a href="${b.download_url}">zip 다운로드</a> · <a href="${b.play_url}" target="_blank">플레이</a>` : ""}
-        <form method="post" action="/builds/${b.mark_id}/revoke" style="display:inline"><input type="hidden" name="back" value="/jobs/${jobId}">
+        <form method="post" action="/studio/builds/${b.mark_id}/revoke" style="display:inline"><input type="hidden" name="back" value="/studio/jobs/${jobId}">
         <button class="ghost" style="padding:2px 8px;font-size:12px">${b.revoked ? "공급 재개" : "공급 중단"}</button></form></td></tr>`).join("");
   document.getElementById("builds").innerHTML = "<tr><th>협력사</th><th>mark_id</th><th>SHA-256</th><th>상태</th><th></th></tr>" + rows;
   document.getElementById("playlink").style.display = d.status === "DONE" ? "" : "none";

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}접근 불가 · CodeVault{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px">
+  <h1>접근할 수 없습니다</h1>
+  <p class="sub">{{ detail }}</p>
+  <p>{% if me %}<a class="btn" href="{{ me.home }}">내 화면으로</a> <form method="post" action="/logout" style="display:inline"><button class="ghost">로그아웃</button></form>{% else %}<a class="btn" href="/">처음 화면</a>{% endif %}</p>
+</div>
+{% endblock %}

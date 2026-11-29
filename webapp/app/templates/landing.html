@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>CodeVault</h1>
+<p class="sub">재배포용 게임 빌드에 협력사별 보이지 않는 지문을 넣고, 유출본이 나오면 어느 배포 경로에서 나왔는지 역조회합니다.<br>
+  역할에 맞는 입구로 들어가세요.</p>
+{% if request.query_params.get('expired') %}<div class="err">로그인이 만료되었거나 접근 코드가 바뀌었습니다. 다시 들어가 주세요.</div>{% endif %}
+<div class="grid">
+  <a class="card door studio" href="/login/studio">
+    <h2>고객사 콘솔</h2>
+    <p>게임을 올리는 회사. 협력사 등록과 접근 코드 발급, 빌드 생성, 유출본 검사, 공급 중단.</p>
+    <span class="go">고객사 로그인 →</span>
+  </a>
+  <a class="card door partner" href="/login/partner">
+    <h2>협력사 포털</h2>
+    <p>빌드를 받아 가는 회사. 고객사가 보낸 접근 코드로 들어와 내 빌드만 내려받습니다.</p>
+    <span class="go">접근 코드로 입장 →</span>
+  </a>
+  <a class="card door ops" href="/login/ops">
+    <h2>운영자 콘솔</h2>
+    <p>CodeVault 운영자. 고객사 계정, 전체 작업과 실패, 지문 번호 사용량, 시스템 상태.</p>
+    <span class="go">운영자 로그인 →</span>
+  </a>
+</div>
+{% endblock %}

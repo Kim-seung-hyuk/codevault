@@ -14,6 +14,16 @@ if [ "${1:-}" != "--no-pull" ]; then
 fi
 echo "배포 커밋: $(git -C "$APP_DIR" log -1 --oneline)"
 
+# 역할 분리(로그인) 이후 필요한 설정: 세션 비밀값은 없으면 만들고, 계정 비밀번호는 없으면 경고만 한다
+ENV_FILE=/etc/codevault.env
+if ! grep -q '^SESSION_SECRET=' "$ENV_FILE"; then
+  echo "SESSION_SECRET=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')" >> "$ENV_FILE"
+  echo "SESSION_SECRET 을 새로 만들었습니다 (기존 로그인 세션은 모두 끊김)"
+fi
+for k in OPS_USER OPS_PASSWORD DEFAULT_ORG_LOGIN DEFAULT_ORG_PASSWORD; do
+  grep -q "^$k=" "$ENV_FILE" || echo "경고: $ENV_FILE 에 $k 가 없습니다 — 해당 로그인이 꺼진 채로 시작합니다"
+done
+
 [ -d "$APP_DIR/.venv" ] || run "$PY" -m venv "$APP_DIR/.venv"
 run "$APP_DIR/.venv/bin/pip" install --quiet --upgrade pip
 run "$APP_DIR/.venv/bin/pip" install --quiet -r "$APP_DIR/webapp/requirements.txt"
