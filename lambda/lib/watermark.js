@@ -399,5 +399,5 @@ module.exports = {
   insert, extract, analyze, codeword, tagFor, semanticReference,
   fnFingerprint, topFunctions, canonicalOrder, parse,
   LAYER_INFO,
-  _internal: { intToPerm, permToInt, factorial, l5Encode, l5Decode, l5Eligible, fnv },
+  _internal: { intToPerm, permToInt, factorial, l5Encode, l5Decode, l5Eligible, fnv, l6Embed, ZW0, ZW1, secretOf },
 };

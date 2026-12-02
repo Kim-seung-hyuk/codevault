@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const wm = require("../lambda/lib/watermark");
+const { obfuscate } = require("../pipeline/obfuscate");
 
 function run(code, script) {
   const listeners = {};
@@ -36,7 +37,7 @@ const scripts = {
 let bad = 0;
 for (const g of Object.keys(scripts)) {
   const src = fs.readFileSync(path.join(__dirname, "..", "games", g, "game.js"), "utf8");
-  for (const [label, code] of [["원본", src], ["mark 42 빌드", wm.insert(src, 42)]]) {
+  for (const [label, code] of [["원본", src], ["mark 42 빌드", wm.insert(src, 42)], ["솔트 난독화 + mark 42", wm.insert(obfuscate(src, Buffer.from("smoke-test-salt-01")).code, 42)]]) {
     try {
       const r = run(code, scripts[g]);
       console.log(`PASS ${g.padEnd(14)} ${label.padEnd(10)} 600프레임, fillRect ${r.fills}회, title="${r.title}"`);
